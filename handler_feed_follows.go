@@ -37,3 +37,15 @@ func (apiCfg *apiConfig) handlerCreateFeedFeedFollow(w http.ResponseWriter, r *h
 
 	respondWithJSON(w, 201, databaseFeedFollowtoFeedFollow(feed))
 }
+
+func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter, r *http.Request, user database.User) {
+
+	feed, err := apiCfg.DB.GetFeedFollows(r.Context(), user.ID)
+
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Couldn't get feed follow: %v", err))
+		return
+	}
+
+	respondWithJSON(w, 201, databaseFeedFollowstoFeedFollows(feed))
+}

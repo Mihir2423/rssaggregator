@@ -70,3 +70,11 @@ func databaseFeedFollowtoFeedFollow(dbFeedFollow database.FeedFollow) FeedFollow
 		FeedID:    dbFeedFollow.FeedID,
 	}
 }
+
+func databaseFeedFollowstoFeedFollows(dbFeedFollows []database.FeedFollow) []FeedFollow {
+	res := []FeedFollow{}
+	for _, dbFeedFollow := range dbFeedFollows {
+		res = append(res, databaseFeedFollowtoFeedFollow(dbFeedFollow))
+	}
+	return res
+}
