@@ -1,4 +1,4 @@
-package main
+package rss
 
 import (
 	"encoding/xml"
@@ -23,7 +23,7 @@ type RSSItem struct {
 	PubDate     string `xml:"pubDate"`
 }
 
-func urlToFeed(url string) (RSSFeed, error) {
+func URLToFeed(url string) (RSSFeed, error) {
 	httpClient := http.Client{
 		Timeout: 10 * time.Second,
 	}

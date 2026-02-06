@@ -1,4 +1,4 @@
-package main
+package scraper
 
 import (
 	"context"
@@ -9,18 +9,23 @@ import (
 	"time"
 
 	"github.com/Mihir2423/rssaggregator/internal/database"
+	"github.com/Mihir2423/rssaggregator/pkg/rss"
 	"github.com/google/uuid"
 )
 
-func startScraping(
-	db *database.Queries,
-	concurrency int, // how many go routines we want
-	timeBetweenRequest time.Duration,
-) {
+type Scraper struct {
+	DB *database.Queries
+}
+
+func NewScraper(db *database.Queries) *Scraper {
+	return &Scraper{DB: db}
+}
+
+func (s *Scraper) StartScraping(concurrency int, timeBetweenRequest time.Duration) {
 	log.Printf("Scraping on %v goroutines every %s duration", concurrency, timeBetweenRequest)
 	ticker := time.NewTicker(timeBetweenRequest)
 	for ; ; <-ticker.C {
-		feeds, err := db.GetNextFeedsToFetch(context.Background(), int32(concurrency))
+		feeds, err := s.DB.GetNextFeedsToFetch(context.Background(), int32(concurrency))
 		if err != nil {
 			log.Println("error fetching feeds", err)
 			continue
@@ -29,20 +34,20 @@ func startScraping(
 		wg := &sync.WaitGroup{}
 		for _, feed := range feeds {
 			wg.Add(1)
-			go scrapeFeed(db, wg, feed)
+			go s.scrapeFeed(feed, wg)
 		}
 		wg.Wait()
 	}
 }
 
-func scrapeFeed(db *database.Queries, wg *sync.WaitGroup, feed database.Feed) {
+func (s *Scraper) scrapeFeed(feed database.Feed, wg *sync.WaitGroup) {
 	defer wg.Done()
-	_, err := db.MarkFeedAsFetched(context.Background(), feed.ID)
+	_, err := s.DB.MarkFeedAsFetched(context.Background(), feed.ID)
 	if err != nil {
 		log.Println("Error marking feed as fetched:", err)
 		return
 	}
-	rssFeed, err := urlToFeed(feed.Url)
+	rssFeed, err := rss.URLToFeed(feed.Url)
 	if err != nil {
 		log.Println("Error fetching feed:", err)
 		return
@@ -58,7 +63,7 @@ func scrapeFeed(db *database.Queries, wg *sync.WaitGroup, feed database.Feed) {
 			log.Println("Couldn't parse date: ", err)
 			continue
 		}
-		_, err = db.CreatePost(context.Background(), database.CreatePostParams{
+		_, err = s.DB.CreatePost(context.Background(), database.CreatePostParams{
 			ID:          uuid.New(),
 			CreatedAt:   time.Now(),
 			UpdatedAt:   time.Now(),

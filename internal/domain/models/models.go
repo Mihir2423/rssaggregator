@@ -1,4 +1,4 @@
-package main
+package models
 
 import (
 	"time"
@@ -15,7 +15,7 @@ type User struct {
 	APIKey    string    `json:"api_key"`
 }
 
-func databaseUsertoUser(dbUser database.User) User {
+func DatabaseUserToUser(dbUser database.User) User {
 	return User{
 		ID:        dbUser.ID,
 		CreatedAt: dbUser.CreatedAt,
@@ -34,7 +34,7 @@ type Feed struct {
 	UserId    uuid.UUID `json:"user_id"`
 }
 
-func databaseFeedtoFeed(dbFeed database.Feed) Feed {
+func DatabaseFeedToFeed(dbFeed database.Feed) Feed {
 	return Feed{
 		ID:        dbFeed.ID,
 		CreatedAt: dbFeed.CreatedAt,
@@ -45,10 +45,10 @@ func databaseFeedtoFeed(dbFeed database.Feed) Feed {
 	}
 }
 
-func databaseFeedstoFeeds(dbFeed []database.Feed) []Feed {
+func DatabaseFeedsToFeeds(dbFeed []database.Feed) []Feed {
 	res := []Feed{}
 	for _, feed := range dbFeed {
-		res = append(res, databaseFeedtoFeed(feed))
+		res = append(res, DatabaseFeedToFeed(feed))
 	}
 	return res
 }
@@ -61,7 +61,7 @@ type FeedFollow struct {
 	FeedID    uuid.UUID `json:"feed_id"`
 }
 
-func databaseFeedFollowtoFeedFollow(dbFeedFollow database.FeedFollow) FeedFollow {
+func DatabaseFeedFollowToFeedFollow(dbFeedFollow database.FeedFollow) FeedFollow {
 	return FeedFollow{
 		ID:        dbFeedFollow.ID,
 		CreatedAt: dbFeedFollow.CreatedAt,
@@ -71,10 +71,10 @@ func databaseFeedFollowtoFeedFollow(dbFeedFollow database.FeedFollow) FeedFollow
 	}
 }
 
-func databaseFeedFollowstoFeedFollows(dbFeedFollows []database.FeedFollow) []FeedFollow {
+func DatabaseFeedFollowsToFeedFollows(dbFeedFollows []database.FeedFollow) []FeedFollow {
 	res := []FeedFollow{}
 	for _, dbFeedFollow := range dbFeedFollows {
-		res = append(res, databaseFeedFollowtoFeedFollow(dbFeedFollow))
+		res = append(res, DatabaseFeedFollowToFeedFollow(dbFeedFollow))
 	}
 	return res
 }
@@ -90,7 +90,7 @@ type Post struct {
 	FeedID      uuid.UUID `json:"feed_id"`
 }
 
-func databasePostToPost(dbPost database.Post) Post {
+func DatabasePostToPost(dbPost database.Post) Post {
 	var description *string
 	if dbPost.Description.Valid {
 		description = &dbPost.Description.String
@@ -107,10 +107,10 @@ func databasePostToPost(dbPost database.Post) Post {
 	}
 }
 
-func databasePostsToPosts(dbPosts []database.Post) []Post {
+func DatabasePostsToPosts(dbPosts []database.Post) []Post {
 	res := []Post{}
 	for _, dbPost := range dbPosts {
-		res = append(res, databasePostToPost(dbPost))
+		res = append(res, DatabasePostToPost(dbPost))
 	}
 	return res
 }
