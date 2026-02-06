@@ -71,7 +71,7 @@ func (h *FeedFollowHandler) HandleDeleteFeedFollow(w http.ResponseWriter, r *htt
 		ID:     feedFollowId,
 		UserID: user.ID,
 	})
-	if err != nil {
+	if deleteErr != nil {
 		response.RespondWithError(w, 400, fmt.Sprintf("Couldn't delete feedFollowID: %v", deleteErr))
 	}
 	response.RespondWithJSON(w, 200, map[string]string{
