@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/Mihir2423/rssaggregator/internal/database"
 	"github.com/go-chi/chi/v5"
@@ -40,6 +41,10 @@ func main() {
 	apiCfg := apiConfig{
 		DB: database.New(conn),
 	}
+	db := database.New(conn)
+	go startScraping(
+		db, 10, time.Minute,
+	)
 
 	router := chi.NewRouter()
 
