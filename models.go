@@ -34,13 +34,21 @@ type Feed struct {
 	UserId    uuid.UUID `json:"user_id"`
 }
 
-func databaseFeedtoFeed(dbUser database.Feed) Feed {
+func databaseFeedtoFeed(dbFeed database.Feed) Feed {
 	return Feed{
-		ID:        dbUser.ID,
-		CreatedAt: dbUser.CreatedAt,
-		UpdatedAt: dbUser.UpdatedAt,
-		Name:      dbUser.Name,
-		Url:       dbUser.Url,
-		UserId:    dbUser.UserID,
+		ID:        dbFeed.ID,
+		CreatedAt: dbFeed.CreatedAt,
+		UpdatedAt: dbFeed.UpdatedAt,
+		Name:      dbFeed.Name,
+		Url:       dbFeed.Url,
+		UserId:    dbFeed.UserID,
 	}
+}
+
+func databaseFeedstoFeeds(dbFeed []database.Feed) []Feed {
+	res := []Feed{}
+	for _, feed := range dbFeed {
+		res = append(res, databaseFeedtoFeed(feed))
+	}
+	return res
 }
