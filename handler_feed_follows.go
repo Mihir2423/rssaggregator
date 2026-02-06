@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Mihir2423/rssaggregator/internal/database"
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
@@ -48,4 +49,23 @@ func (apiCfg *apiConfig) handlerGetFeedFollows(w http.ResponseWriter, r *http.Re
 	}
 
 	respondWithJSON(w, 201, databaseFeedFollowstoFeedFollows(feed))
+}
+
+func (apiConfig *apiConfig) handleDeleteFeedFollow(w http.ResponseWriter, r *http.Request, user database.User) {
+	feedFollowIdStr := chi.URLParam(r, "feeeFollowID")
+	feedFollowId, err := uuid.Parse(feedFollowIdStr)
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Couldn't parse feedFollowID: %v", err))
+		return
+	}
+	deleteErr := apiConfig.DB.DeletFeedFollow(r.Context(), database.DeletFeedFollowParams{
+		ID:     feedFollowId,
+		UserID: user.ID,
+	})
+	if err != nil {
+		respondWithError(w, 400, fmt.Sprintf("Couldn't delete feedFollowID: %v", deleteErr))
+	}
+	respondWithJSON(w, 200, map[string]string{
+		"msg": "Unfollow Successful",
+	})
 }
